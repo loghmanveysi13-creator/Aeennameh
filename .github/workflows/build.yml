@@ -14,17 +14,21 @@ jobs:
           gradle-version: "8.7"
       - run: python3 tests/check.py
       - run: mkdir -p app/src/main/assets && cp docs/index.html docs/data.js docs/font.ttf app/src/main/assets/
-      - run: gradle assembleDebug
-      - name: Signed release (only when the key is set)
+      - name: Build signed release
         env:
           KEY: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          PASS: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
+          export KEYSTORE_FILE="$RUNNER_TEMP/k.jks"
           if [ -n "$KEY" ]; then
-            echo "$KEY" | base64 -d > "$RUNNER_TEMP/k.jks"
-            KEYSTORE_FILE="$RUNNER_TEMP/k.jks" gradle assembleRelease
+            echo "$KEY" | base64 -d > "$KEYSTORE_FILE"
+            export KEYSTORE_PASSWORD="$PASS"
+          else
+            export KEYSTORE_PASSWORD="temp123456"
+            keytool -genkeypair -keystore "$KEYSTORE_FILE" -alias aeen -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KEYSTORE_PASSWORD" -keypass "$KEYSTORE_PASSWORD" -dname "CN=aeennameh"
           fi
+          gradle assembleRelease
       - uses: actions/upload-artifact@v4
         with:
-          name: aeennameh-apk
-          path: app/build/outputs/apk/**/*.apk
+          name: aeennameh-release
+          path: app/build/outputs/apk/release/app-release.apk
