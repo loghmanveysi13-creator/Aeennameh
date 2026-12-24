@@ -12,8 +12,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.7"
+      - run: python3 tests/check.py
+      - run: mkdir -p app/src/main/assets && cp docs/index.html docs/data.js docs/font.ttf app/src/main/assets/
       - run: gradle assembleDebug
+      - name: Signed release (only when the key is set)
+        env:
+          KEY: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEY" ]; then
+            echo "$KEY" | base64 -d > "$RUNNER_TEMP/k.jks"
+            KEYSTORE_FILE="$RUNNER_TEMP/k.jks" gradle assembleRelease
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: aeennameh-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/**/*.apk
