@@ -33,6 +33,20 @@ button{transition:transform .12s}button:active{transform:scale(.96)}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.f{display:none}}
 img{display:block;max-width:100%;max-height:200px;margin:8px auto;border-radius:8px;background:#fff}.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-size:.8rem}.sg img{max-height:80px}
+</style><style>
+:root{--ac:#0b6e63;--bg:#f1f5f9;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--ac:#34d399;--bg:#111519;--card:#1b2127}}
+body{background:var(--bg)}main{padding-bottom:96px}
+nav{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:var(--card);box-shadow:0 -2px 10px #0002;z-index:5}
+nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;font-size:.8rem;line-height:1.4}nav button.on{background:none;color:var(--ac);font-weight:700}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.c,.opt{border-radius:16px;box-shadow:0 2px 8px #0000000f}.c{border:0}
+.row{display:flex;gap:12px;align-items:center;width:100%}.row>.t{flex:1}.bd{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700}
+.ring{width:92px;height:92px;border-radius:50%;margin:auto;display:grid;place-items:center;background:conic-gradient(#f59e0b calc(var(--p)*1%),#ffffff40 0)}.ring b{width:74px;height:74px;border-radius:50%;background:#0b6e63;color:#fff;display:grid;place-items:center}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.chips button{flex:none;padding:2px 14px;border-radius:99px}.chips .on{background:var(--ac);color:var(--on)}
+input.q{width:100%;font:inherit;padding:8px 14px;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:var(--tx);margin-bottom:8px}
+.n{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln)}.p{border-radius:99px;padding:0 12px;color:#fff;background:var(--k);white-space:nowrap}.m{height:6px;border-radius:9px;background:var(--k);margin-bottom:4px}
+.sg small{display:block;line-height:1.5}summary{cursor:pointer;color:var(--ac)}
 </style></head><body><main>
 <header><h1>🚗 همراه آیین‌نامه</h1><button id="snd" aria-label="صدا"></button></header><div class="road"></div><nav></nav><div id="v"></div></main>
 <script src="data.js"></script>
@@ -50,7 +64,8 @@ const $=s=>document.querySelector(s),fa=n=>n.toLocaleString("fa-IR"),mix=a=>a.ma
 
 let wrong=[],best=0,mute=false,timer,ac;
 try{wrong=JSON.parse(localStorage.w4||"[]");best=+localStorage.b3||0;mute=localStorage.m=="1"}catch(e){}
-let warned=false;const save=()=>{try{localStorage.w4=JSON.stringify(wrong);localStorage.b3=best;localStorage.m=mute?"1":"0"}catch(e){if(!warned){warned=true;el("div","پیشرفت شما روی این دستگاه ذخیره نمی‌شود.","c no")}}};
+let warned=false,M=new Set(),RD={},last=0;try{M=new Set(JSON.parse(localStorage.ok||"[]"));RD=JSON.parse(localStorage.rd||"{}");last=+localStorage.last||0}catch(e){}
+const save=()=>{try{localStorage.w4=JSON.stringify(wrong);localStorage.b3=best;localStorage.m=mute?"1":"0";localStorage.ok=JSON.stringify([...M])}catch(e){if(!warned){warned=true;el("div","پیشرفت شما روی این دستگاه ذخیره نمی‌شود.","c no")}}};
 function beep(...f){if(mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();f.forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.frequency.value=h;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
 function party(){for(let i=0;i<60;i++){const d=document.createElement("i");d.className="f";d.style.cssText=`left:${Math.random()*100}%;background:hsl(${i*37},85%,55%);animation-delay:${Math.random()}s`;document.body.append(d);setTimeout(()=>d.remove(),3200)}}
 const el=(t,h,c)=>{const e=document.createElement(t);e.innerHTML=h;if(c)e.className=c;$("#v").append(e);return e};
@@ -68,7 +83,7 @@ function next(){$("#v").innerHTML="";if(n==list.length)return end();const i=list
 el("div",`<i style="width:${n/list.length*100}%"></i>`,"bar");
 el("div",`<small>سؤال ${fa(n+1)} از ${fa(list.length)}</small> <b id="t">${exam?clock():""}</b><br><b>${q[0]}</b>${q[6]!=null?`<img src="${IM[q[6]]}" alt="تصویر سؤال">`:""}`,"c");let done=false;
 const bs=mix(q.slice(1,5)).map(o=>{const b=el("button",o,"opt");b.onclick=()=>{if(done)return;done=true;res.push([i,o==q[1]]);
-if(o==q[1]){score++;wrong=wrong.filter(x=>x!=i);beep(660,990)}else{b.classList.add("no");beep(220,160);if(!wrong.includes(i))wrong.push(i)}
+if(o==q[1]){score++;M.add(i);wrong=wrong.filter(x=>x!=i);beep(660,990)}else{b.classList.add("no");beep(220,160);if(!wrong.includes(i))wrong.push(i)}
 bs.find(x=>x.textContent==q[1]).classList.add("ok");save();el("div",q[5],"c");btn("بعدی",()=>{n++;next()},"opt go")};return b})}
 if(exam)timer=setInterval(()=>{left--;const t=$("#t");if(t)t.textContent=clock();if(left<=0)end()},1000);next()}
 
@@ -83,7 +98,7 @@ let at="home",backT=0;
 function exam(list){clear();at="exam";const end=Date.now()+1200000,ans=[],opts=list.map(i=>mix(Q[i].slice(1,5)));let n=0,sure=0;
 const left=()=>Math.max(0,Math.ceil((end-Date.now())/1000)),clock=()=>`⏱️ ${fa(Math.floor(left()/60))}:${left()%60<10?"۰":""}${fa(left()%60)}`;
 const pic=q=>q[6]!=null?`<img src="${IM[q[6]]}" alt="تصویر سؤال">`:"";
-function done(){clear();const res=[];let score=0;list.forEach((i,k)=>{if(ans[k]==null)return;const ok=ans[k]==Q[i][1];res.push([i,ok]);if(ok){score++;wrong=wrong.filter(x=>x!=i)}else if(!wrong.includes(i))wrong.push(i)});
+function done(){clear();const res=[];let score=0;list.forEach((i,k)=>{if(ans[k]==null)return;const ok=ans[k]==Q[i][1];res.push([i,ok]);if(ok){score++;M.add(i);wrong=wrong.filter(x=>x!=i)}else if(!wrong.includes(i))wrong.push(i)});
 const p=Math.round(score/list.length*100);best=Math.max(best,p);save();
 el("div",`<b>${p>=80?"🏆 عالی بود!":"💪 ادامه بده!"}</b><br>${fa(score)} از ${fa(list.length)} درست (${fa(p)}٪)<br>بی‌پاسخ: ${fa(list.length-res.length)}`,"c hero");if(p>=80){party();beep(523,659,784,1047)}
 report(res);list.forEach((i,k)=>{const q=Q[i];if(ans[k]!=q[1])el("div",`<b>${q[0]}</b>${pic(q)}<div class="c no">پاسخ شما: ${ans[k]??"بی‌پاسخ"}</div><div class="c ok">درست: ${q[1]}</div><small>${q[5]}</small>`,"c")});btn("بازگشت",()=>show(0),"opt go")}
@@ -98,4 +113,35 @@ const pages=[["🏠 آزمون",home],["📖 مطالعه",read],["🛑 تابل
 function show(k){clear();at=k==0?"home":"sub";[...$("nav").children].forEach((b,j)=>b.className=j==k?"on":"");pages[k][1]()}
 pages.forEach((p,k)=>{const b=document.createElement("button");b.textContent=p[0];b.onclick=()=>{beep(440);show(k)};$("nav").append(b)});
 const sb=()=>$("#snd").textContent=mute?"🔇":"🔊";$("#snd").onclick=()=>{mute=!mute;save();sb();beep(700)};sb();show(0);
+</script><script>
+const ic=d=>`<svg class="i" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const I={quiz:"M3 11l9-8 9 8v10h-6v-6H9v6H3z",book:"M4 4h6a2 2 0 012 2v14a2 2 0 00-2-2H4zM20 4h-6a2 2 0 00-2 2v14a2 2 0 012-2h6z",sign:"M12 3l10 18H2zM12 10v4M12 18h.01",num:"M4 20V10M10 20V4M16 20v-7M22 20H2",clock:"M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z"};
+const K=["#0b6e63","#2563eb","#7c3aed","#d97706","#ef4444","#10b981"];
+const bar=(p,k)=>`<div class="bar" style="margin:4px 0 0"><i style="width:${p}%;background:${k}"></i></div>`;
+const done=k=>Math.round(C[k][1].filter(i=>M.has(i)).length/C[k][1].length*100);
+home=function(){el("div",`<div class="ring" style="--p:${best}"><b>${fa(best)}٪</b></div>آماده‌ای برای تمرین؟<br><small style="color:inherit">بهترین نمرهٔ آزمون</small>`,"c hero");
+btn(`<span class="row">${ic(I.clock)}<span class="t">آزمون زمان‌دار (۳۰ سؤال، ۲۰ دقیقه)</span>▶</span>`,()=>exam(pick(30)),"opt go");
+C.forEach((c,k)=>btn(`<span class="row"><span class="bd" style="background:${K[k]}">${fa(k+1)}</span><span class="t">${c[0]}<br><small>${fa(c[1].length)} سؤال · تسلط ${fa(done(k))}٪</small>${bar(done(k),K[k])}</span></span>`,()=>quiz(mix(c[1]).slice(0,30))));
+if(wrong.length)btn(`مرور اشتباهات (${fa(wrong.length)})`,()=>quiz(mix(wrong).slice(0,30)))};
+const rp=k=>Math.round((RD[k]||[]).length/B[k].length*100),mins=k=>Math.max(1,Math.ceil(B[k].reduce((a,x)=>a+x[1].length,0)/600));
+read=function(){el("div",`<small style="color:inherit">ادامه مطالعه</small><br><b>${C[last][0]}</b>${bar(rp(last),"#f59e0b")}${fa(rp(last))}٪ · حدود ${fa(mins(last))} دقیقه`,"c hero");btn("ادامه",()=>chapter(last),"opt go");
+C.forEach((c,k)=>{el("div",`<div class="row"><span class="bd" style="background:${K[k]}">${fa(k+1)}</span><span class="t"><b>${c[0]}</b><br><small>${fa(B[k].length)} سرفصل · حدود ${fa(mins(k))} دقیقه</small></span></div>${bar(rp(k),K[k])}<details><summary>نمایش سرفصل‌ها</summary>${B[k].map(x=>"• "+x[0]).join("<br>")}</details>`,"c");btn(rp(k)?"ادامهٔ فصل":"شروع فصل",()=>chapter(k))})};
+chapter=function(k){clear();last=k;const seen=new Set(RD[k]||[]);const keep=()=>{RD[k]=[...seen];try{localStorage.rd=JSON.stringify(RD);localStorage.last=k}catch(e){}};keep();
+el("div",`<b>فصل ${fa(k+1)}: ${C[k][0]}</b><br><small>خلاصهٔ نکات؛ با باز کردن هر سرفصل، پیشرفت ثبت می‌شود.</small>`,"c");
+B[k].forEach((x,j)=>{const d=el("details",`<summary>${x[0]}</summary>${x[1]}`,"c");d.ontoggle=()=>{if(d.open){seen.add(j);keep()}}});
+btn("تمرین این فصل",()=>quiz(mix(C[k][1]).slice(0,30)),"opt go");btn("همهٔ فصل‌ها",()=>show(1))};
+function signs(){const inp=el("input","","q");inp.placeholder="جست‌وجوی تابلو";const ch=el("div","","chips"),g=el("div","","sg");let f="";
+const draw=()=>g.innerHTML=SG.filter(x=>(!f||x[2]==f)&&x[1].includes(inp.value.trim())).map(x=>`<div class="c"><img src="${IM[x[0]]}" alt=""><small>${x[1]}</small></div>`).join("")||"موردی پیدا نشد";
+[["","همه"],["r","انتظامی"],["b","الزامی"],["w","هشدار"],["i","راهنمایی"]].forEach((t,n)=>{const b=document.createElement("button");b.textContent=t[1];if(!n)b.className="on";b.onclick=()=>{f=t[0];[...ch.children].forEach(y=>y.className=y==b?"on":"");draw()};ch.append(b)});inp.oninput=draw;draw()}
+const R_="#ef4444",G="#10b981",Bl="#2563eb",A="#d97706";
+const N=[["سرعت",[["داخل شهر (کیلومتر در ساعت)",[["آزادراه (حداقل ۷۰)","۱۲۵",G,125],["بزرگراه","۱۰۰",G,100],["شریانی اصلی","۶۰",A,60],["شریانی فرعی","۵۰",A,50],["محلی","۳۰",R_,30]]],["بیرون شهر، سواری",[["آزادراه (حداقل ۷۰)","۱۲۰",G,120],["بزرگراه","۱۱۰",G,110],["جادهٔ اصلی","روز ۹۵ · شب ۸۵",Bl,95],["جادهٔ فرعی","روز ۸۵ · شب ۷۵",A,85]]]]],
+["توقف",[["ایستادن ممنوع تا ۱۵ متر",[["تقاطع و میدان","۱۵ متر",R_],["شیر آتش‌نشانی","۱۵ متر",R_],["ورودی آتش‌نشانی، پلیس، بیمارستان","۱۵ متر",R_]]],["سبقت و دور زدن ممنوع",[["سبقت نزدیک پیچ","۵۰ متر",R_],["سبقت نزدیک تونل و پل","۱۰۰ متر",R_],["دور زدن نزدیک پیچ کم‌دید","۱۵۰ متر",R_]]]]],
+["فاصله‌ها",[["ایمنی",[["فاصله از خودروی جلو","۲ ثانیه",G],["راهنما زدن پیش از گردش","۱۰۰ متر",Bl],["تعویض نور بالا به پایین","۱۵۰ متر",Bl],["علامت خطر خودروی خراب","۷۰ متر",A],["خرابی سر پیچ یا تپه","۲۰۰ متر",A]]]]],
+["تخلفات",[["تخلفات حادثه‌ساز",[["سبقت غیرمجاز","پرخطر",R_],["عبور از چراغ قرمز","پرخطر",R_],["حرکت مارپیچ","پرخطر",R_],["حرکت نمایشی","پرخطر",R_],["رانندگی در حالت مستی","ممنوع",R_]]],["جریمه و نمرهٔ منفی",[["ارقام چاپ کتاب ممکن است قدیمی باشد؛ از پلیس راهور استعلام کنید.","",A]]]]],
+["نکات",[["اعداد کلیدی",[["حداقل سن گواهینامهٔ پایه سوم","۱۸ سال",Bl],["اعتبار گواهینامه","۱۰ سال",Bl],["صندلی جلو برای کودک زیر ۱۲ سال","ممنوع",R_],["حداقل آج تایر","۱٫۵ میلی‌متر",A]]]]]];
+function nums(t=0){clear();at="tab";const ch=el("div","","chips");N.forEach((n,k)=>{const b=document.createElement("button");b.textContent=n[0];if(k==t)b.className="on";b.onclick=()=>nums(k);ch.append(b)});
+N[t][1].forEach(c=>el("div",`<b>${c[0]}</b>`+c[1].map(r=>`<div class="n" style="--k:${r[2]}"><span>${r[0]}</span>${r[1]?`<span class="p">${r[1]}</span>`:""}</div>${r[3]?`<div class="m" style="--k:${r[2]};width:${r[3]/1.25}%"></div>`:""}`).join(""),"c"))}
+pages[0][1]=home;pages[1][1]=read;pages[2][1]=signs;pages[3][1]=()=>nums(0);
+[...$("nav").children].forEach((b,k)=>b.innerHTML=ic([I.quiz,I.book,I.sign,I.num][k])+["آزمون","مطالعه","تابلوها","اعداد"][k]);
+document.querySelector("h1").textContent="همراه آیین‌نامه";show(0);
 </script><script>if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js")</script></body></html>
